@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hiring Simulator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f4f0;
+    color: #1a1a18;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 24px; font-weight: 600; color: #1a1a18; margin-bottom: 1.5rem; letter-spacing: -0.3px; }
+
+  .tabs { display: flex; border-bottom: 1px solid #dddcd5; margin-bottom: 2rem; }
+  .tab { padding: 10px 20px; font-size: 14px; font-family: inherit; cursor: pointer; border: none; background: none; color: #888780; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.15s; }
+  .tab:hover { color: #1a1a18; }
+  .tab.active { color: #1a1a18; border-bottom: 2px solid #1a1a18; font-weight: 600; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .section-label { font-size: 11px; font-weight: 600; color: #888780; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 14px; margin-top: 2rem; }
+  .section-label:first-child { margin-top: 0; }
+
+  .shows-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid #dddcd5; font-size: 14px; }
+  .shows-table th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600; color: #888780; text-transform: uppercase; letter-spacing: 0.06em; background: #f5f4f0; border-bottom: 1px solid #dddcd5; }
+  .shows-table td { padding: 10px 14px; border-bottom: 1px solid #eeedea; vertical-align: middle; }
+  .shows-table tr:last-child td { border-bottom: none; }
+  .shows-table tr.total-row td { background: #f5f4f0; font-weight: 600; color: #1a1a18; }
+  .shows-table input[type="number"] { width: 100%; padding: 7px 10px; font-size: 14px; font-family: inherit; border: 1px solid #dddcd5; border-radius: 7px; background: #fff; color: #1a1a18; outline: none; }
+  .shows-table input[type="number"]:focus { border-color: #aaa9a2; }
+
+  .tag { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 5px; font-weight: 500; }
+  .tag-current { background: #ddeaf8; color: #185FA5; }
+  .tag-new { background: #dff0d8; color: #3B6D11; }
+  .tag-total { background: #eeedea; color: #666; }
+  .total-hrs { font-size: 15px; font-weight: 600; color: #1a1a18; }
+
+  .sc-card { background: #fff; border: 1px solid #dddcd5; border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+  .sc-card.sc1 { border-top: 3px solid #378ADD; }
+  .sc-card.sc2 { border-top: 3px solid #5a9e2f; }
+  .sc-card.sc3 { border-top: 3px solid #d4821a; }
+  .sc-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #fafaf8; border-bottom: 1px solid #eeedea; }
+  .sc-title { font-size: 13px; font-weight: 600; }
+  .sc1 .sc-title { color: #185FA5; }
+  .sc2 .sc-title { color: #3B6D11; }
+  .sc3 .sc-title { color: #8B5E10; }
+  .sc-body { padding: 16px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; background: #fff; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 13px; color: #666; }
+  .field input[type="number"] { width: 100%; padding: 9px 12px; font-size: 14px; font-family: inherit; border: 1px solid #dddcd5; border-radius: 7px; background: #fff; color: #1a1a18; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+  .field input[type="number"]:focus { border-color: #aaa9a2; box-shadow: 0 0 0 3px rgba(0,0,0,0.04); }
+
+  .remove-btn { font-size: 12px; color: #999; background: none; border: 1px solid #dddcd5; cursor: pointer; padding: 3px 10px; border-radius: 5px; font-family: inherit; transition: all 0.15s; }
+  .remove-btn:hover { background: #fef0f0; color: #c0392b; border-color: #f5c6c6; }
+
+  .add-btn { width: 100%; border: 1px dashed #c5c4bc; border-radius: 10px; padding: 12px; background: none; cursor: pointer; color: #999; font-size: 13px; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; margin-top: 4px; }
+  .add-btn:hover { background: #fafaf8; color: #555; border-color: #aaa; }
+
+  .res-card { background: #fff; border: 1px solid #dddcd5; border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+  .res-card.sc1 { border-top: 3px solid #378ADD; }
+  .res-card.sc2 { border-top: 3px solid #5a9e2f; }
+  .res-card.sc3 { border-top: 3px solid #d4821a; }
+  .res-head { padding: 10px 16px; background: #fafaf8; border-bottom: 1px solid #eeedea; }
+  .res-title { font-size: 13px; font-weight: 600; }
+  .sc1 .res-title { color: #185FA5; }
+  .sc2 .res-title { color: #3B6D11; }
+  .sc3 .res-title { color: #8B5E10; }
+  .res-body { padding: 16px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; background: #fff; }
+  .res-cell { border-radius: 8px; padding: 14px 12px; background: #f5f4f0; text-align: center; }
+  .res-cell .rl { font-size: 12px; color: #888780; margin-bottom: 5px; }
+  .res-cell .rv { font-size: 24px; font-weight: 600; color: #1a1a18; line-height: 1; }
+  .res-cell .rs { font-size: 11px; color: #999; margin-top: 4px; }
+  .need-cell { background: #ecf7e4; }
+  .need-cell .rl, .need-cell .rs { color: #3B6D11; }
+  .need-cell .rv { color: #2d5a0e; }
+  .surplus-cell { background: #e4f0fb; }
+  .surplus-cell .rl, .surplus-cell .rs { color: #185FA5; }
+  .surplus-cell .rv { color: #0e4a8a; }
+  .formula-note { font-size: 12px; color: #999; padding: 8px 16px 14px; line-height: 1.7; background: #fff; }
+  .formula-note strong { color: #555; font-weight: 600; }
+
+  .total-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  .stat-card { background: #fff; border: 1px solid #dddcd5; border-radius: 10px; padding: 16px; text-align: center; }
+  .stat-card .slabel { font-size: 12px; color: #888780; margin-bottom: 6px; }
+  .stat-card .sval { font-size: 28px; font-weight: 600; color: #1a1a18; }
+  .stat-card .ssub { font-size: 12px; color: #aaa; margin-top: 4px; }
+  .stat-card.hire { background: #ecf7e4; border-color: #b8e09a; }
+  .stat-card.hire .slabel, .stat-card.hire .ssub { color: #3B6D11; }
+  .stat-card.hire .sval { color: #2d5a0e; }
+
+  .sum-role-card { background: #fff; border: 1px solid #dddcd5; border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; }
+  .sum-role-title { font-size: 14px; font-weight: 600; color: #1a1a18; margin-bottom: 12px; }
+  .sum-sc-row { padding: 10px 12px; border: 1px solid #eeedea; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid #ccc; }
+  .sum-sc-row:last-child { margin-bottom: 0; }
+  .sum-sc-row.sc1 { border-left-color: #378ADD; }
+  .sum-sc-row.sc2 { border-left-color: #5a9e2f; }
+  .sum-sc-row.sc3 { border-left-color: #d4821a; }
+  .sum-sc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .sum-sc-name { font-size: 12px; font-weight: 600; }
+  .sc1 .sum-sc-name { color: #185FA5; }
+  .sc2 .sum-sc-name { color: #3B6D11; }
+  .sc3 .sum-sc-name { color: #8B5E10; }
+  .sum-sc-gap { font-size: 12px; font-weight: 600; }
+  .gap-hire { color: #3B6D11; }
+  .gap-surplus { color: #185FA5; }
+  .gap-ok { color: #999; }
+  .bar-track { height: 6px; background: #eeedea; border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+  .sum-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #888780; }
+  .sum-stats .sv { color: #1a1a18; font-weight: 600; }
+  .note { font-size: 12px; color: #999; margin-bottom: 1.5rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Hiring Simulator</h1>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('rawqc',this)">Raw QC</button>
+    <button class="tab" onclick="switchTab('masterqc',this)">Master QC</button>
+    <button class="tab" onclick="switchTab('pl',this)">Proof Listener</button>
+    <button class="tab" onclick="switchTab('se',this)">Sound Engineer</button>
+    <button class="tab" onclick="switchTab('summary',this)">Summary</button>
+  </div>
+  <div id="rawqc" class="panel active"></div>
+  <div id="masterqc" class="panel"></div>
+  <div id="pl" class="panel"></div>
+  <div id="se" class="panel"></div>
+  <div id="summary" class="panel"></div>
+</div>
+
+<script>
+const roles=[{id:'rawqc',name:'Raw QC'},{id:'masterqc',name:'Master QC'},{id:'pl',name:'Proof Listener'},{id:'se',name:'Sound Engineer'}];
+const COLORS=['#378ADD','#5a9e2f','#d4821a'];
+const LCOLS=['#185FA5','#3B6D11','#8B5E10'];
+const LABELS=['Scenario 1','Scenario 2','Scenario 3'];
+const SCLS=['sc1','sc2','sc3'];
+
+const state={};
+roles.forEach(r=>{
+  state[r.id]={currentShows:0,currentHPS:0,newShows:0,newHPS:0,
+    scenarios:[{headcount:0,hoursPerDay:0,workingDays:0},{headcount:0,hoursPerDay:0,workingDays:0}],
+    showThird:false};
+});
+
+function switchTab(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='summary') renderSummary();
+}
+
+function nv(id){return parseFloat(document.getElementById(id)?.value)||0;}
+
+function computeScenario(rid,si){
+  const s=state[rid];
+  const sc=s.scenarios[si]||{headcount:0,hoursPerDay:0,workingDays:0};
+  const totalHours=(s.currentShows*s.currentHPS)+(s.newShows*s.newHPS);
+  const hpdn=sc.workingDays>0?totalHours/sc.workingDays:0;
+  const required=sc.hoursPerDay>0?Math.ceil(hpdn/sc.hoursPerDay):0;
+  const gap=required-sc.headcount;
+  return{totalHours,hpdn,required,gap};
+}
+
+function buildPanel(rid){
+  document.getElementById(rid).innerHTML=`
+    <div class="section-label">Production inputs</div>
+    <table class="shows-table">
+      <thead><tr>
+        <th style="width:26%">Show type</th>
+        <th>No. of shows</th>
+        <th>Hours per show</th>
+        <th>Total hours</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="tag tag-current">Current shows</span></td>
+          <td><input type="number" id="${rid}_cs" min="0" value="0" oninput="update('${rid}')"></td>
+          <td><input type="number" id="${rid}_chps" min="0" step="0.5" value="0" oninput="update('${rid}')"></td>
+          <td><span class="total-hrs" id="${rid}_ch">0</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-new">New shows</span></td>
+          <td><input type="number" id="${rid}_ns" min="0" value="0" oninput="update('${rid}')"></td>
+          <td><input type="number" id="${rid}_nhps" min="0" step="0.5" value="0" oninput="update('${rid}')"></td>
+          <td><span class="total-hrs" id="${rid}_nh">0</span></td>
+        </tr>
+        <tr class="total-row">
+          <td><span class="tag tag-total">Combined total</span></td>
+          <td id="${rid}_ts">0</td>
+          <td style="color:#bbb">—</td>
+          <td id="${rid}_th">0</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="section-label">Capacity scenarios</div>
+    <div id="${rid}_cap_wrap"></div>
+    <div class="section-label">Results by scenario</div>
+    <div id="${rid}_res_wrap"></div>`;
+  renderAll(rid);
+}
+
+function renderAll(rid){
+  const s=state[rid];
+  const count=s.showThird?3:2;
+  let capHtml='',resHtml='';
+
+  for(let i=0;i<count;i++){
+    const sc=s.scenarios[i]||{headcount:0,hoursPerDay:0,workingDays:0};
+    const removeBtn=i===2?`<button class="remove-btn" onclick="removeThird('${rid}')">✕ Remove</button>`:'';
+    capHtml+=`
+    <div class="sc-card ${SCLS[i]}">
+      <div class="sc-head"><span class="sc-title">${LABELS[i]}</span>${removeBtn}</div>
+      <div class="sc-body">
+        <div class="field"><label>Current headcount</label><input type="number" id="${rid}_s${i}_hc" min="0" value="${sc.headcount}" oninput="updateScenario('${rid}',${i})"></div>
+        <div class="field"><label>Hours per person per day</label><input type="number" id="${rid}_s${i}_hpd" min="0" step="0.5" value="${sc.hoursPerDay}" oninput="updateScenario('${rid}',${i})"></div>
+        <div class="field"><label>Working days</label><input type="number" id="${rid}_s${i}_wd" min="0" value="${sc.workingDays}" oninput="updateScenario('${rid}',${i})"></div>
+      </div>
+    </div>`;
+
+    const{totalHours,required,gap}=computeScenario(rid,i);
+    const gapAbs=Math.abs(gap);
+    const gapClass=gap>0?'need-cell':gap<0?'surplus-cell':'';
+    const gapLabel=gap>0?'Need to hire':gap<0?'Surplus':'Hiring gap';
+    const gapSub=gap>0?'people':gap<0?'over capacity':'people needed';
+    resHtml+=`
+    <div class="res-card ${SCLS[i]}">
+      <div class="res-head"><span class="res-title">${LABELS[i]}</span></div>
+      <div class="res-body">
+        <div class="res-cell"><div class="rl">Total hours needed</div><div class="rv" id="${rid}_r${i}_th">${totalHours.toFixed(0)}</div><div class="rs">hours</div></div>
+        <div class="res-cell"><div class="rl">Required headcount</div><div class="rv" id="${rid}_r${i}_req">${required}</div><div class="rs">people</div></div>
+        <div class="res-cell ${gapClass}" id="${rid}_r${i}_gc"><div class="rl" id="${rid}_r${i}_gl">${gapLabel}</div><div class="rv" id="${rid}_r${i}_gv">${gapAbs}</div><div class="rs" id="${rid}_r${i}_gs">${gapSub}</div></div>
+      </div>
+      <div class="formula-note" id="${rid}_r${i}_f">${totalHours.toFixed(0)} hrs ÷ <strong>${sc.workingDays}</strong> days ÷ <strong>${sc.hoursPerDay}</strong> hrs/person = <strong>${required}</strong> required</div>
+    </div>`;
+  }
+
+  if(!s.showThird) capHtml+=`<button class="add-btn" onclick="addThird('${rid}')">+ Add scenario 3</button>`;
+  document.getElementById(`${rid}_cap_wrap`).innerHTML=capHtml;
+  document.getElementById(`${rid}_res_wrap`).innerHTML=resHtml;
+}
+
+function addThird(rid){state[rid].showThird=true;if(!state[rid].scenarios[2])state[rid].scenarios[2]={headcount:0,hoursPerDay:0,workingDays:0};renderAll(rid);}
+function removeThird(rid){state[rid].showThird=false;renderAll(rid);}
+
+function update(rid){
+  const s=state[rid];
+  s.currentShows=nv(`${rid}_cs`);s.currentHPS=nv(`${rid}_chps`);
+  s.newShows=nv(`${rid}_ns`);s.newHPS=nv(`${rid}_nhps`);
+  const ch=s.currentShows*s.currentHPS,nh=s.newShows*s.newHPS;
+  document.getElementById(`${rid}_ch`).textContent=ch.toFixed(0);
+  document.getElementById(`${rid}_nh`).textContent=nh.toFixed(0);
+  document.getElementById(`${rid}_ts`).textContent=s.currentShows+s.newShows;
+  document.getElementById(`${rid}_th`).textContent=(ch+nh).toFixed(0);
+  renderAll(rid);
+}
+
+function updateScenario(rid,i){
+  const s=state[rid];
+  if(!s.scenarios[i])s.scenarios[i]={headcount:0,hoursPerDay:0,workingDays:0};
+  s.scenarios[i].headcount=nv(`${rid}_s${i}_hc`);
+  s.scenarios[i].hoursPerDay=nv(`${rid}_s${i}_hpd`);
+  s.scenarios[i].workingDays=nv(`${rid}_s${i}_wd`);
+  const sc=s.scenarios[i];
+  const{totalHours,required,gap}=computeScenario(rid,i);
+  const gapAbs=Math.abs(gap);
+  const th=document.getElementById(`${rid}_r${i}_th`);
+  const req=document.getElementById(`${rid}_r${i}_req`);
+  const gc=document.getElementById(`${rid}_r${i}_gc`);
+  const gl=document.getElementById(`${rid}_r${i}_gl`);
+  const gv=document.getElementById(`${rid}_r${i}_gv`);
+  const gs=document.getElementById(`${rid}_r${i}_gs`);
+  const ff=document.getElementById(`${rid}_r${i}_f`);
+  if(th)th.textContent=totalHours.toFixed(0);
+  if(req)req.textContent=required;
+  if(gv)gv.textContent=gapAbs;
+  if(gc){gc.className='res-cell'+(gap>0?' need-cell':gap<0?' surplus-cell':'');if(gl)gl.textContent=gap>0?'Need to hire':gap<0?'Surplus':'Hiring gap';if(gs)gs.textContent=gap>0?'people':gap<0?'over capacity':'people needed';}
+  if(ff)ff.innerHTML=`${totalHours.toFixed(0)} hrs ÷ <strong>${sc.workingDays}</strong> days ÷ <strong>${sc.hoursPerDay}</strong> hrs/person = <strong>${required}</strong> required`;
+}
+
+function renderSummary(){
+  const panel=document.getElementById('summary');
+  let totalCurrent=0,totalRequired=0,totalHire=0;
+  roles.forEach(r=>{const{required,gap}=computeScenario(r.id,0);totalCurrent+=state[r.id].scenarios[0]?.headcount||0;totalRequired+=required;if(gap>0)totalHire+=gap;});
+  let html=`<p class="note">Overall totals are based on Scenario 1 across all roles.</p>
+    <div class="total-grid">
+      <div class="stat-card"><div class="slabel">Total current headcount</div><div class="sval">${totalCurrent}</div><div class="ssub">scenario 1, all roles</div></div>
+      <div class="stat-card"><div class="slabel">Total required headcount</div><div class="sval">${totalRequired}</div><div class="ssub">scenario 1, all roles</div></div>
+      <div class="stat-card ${totalHire>0?'hire':''}"><div class="slabel">Total to hire</div><div class="sval">${totalHire}</div><div class="ssub">people needed</div></div>
+    </div>
+    <div class="section-label">Breakdown by role</div>`;
+  roles.forEach(r=>{
+    const s=state[r.id];const count=s.showThird?3:2;
+    const totalHours=(s.currentShows*s.currentHPS)+(s.newShows*s.newHPS);
+    html+=`<div class="sum-role-card"><div class="sum-role-title">${r.name}</div>`;
+    for(let i=0;i<count;i++){
+      const sc=s.scenarios[i]||{headcount:0,hoursPerDay:0,workingDays:0};
+      const{required,gap}=computeScenario(r.id,i);
+      const pct=required>0?Math.min(100,Math.round((sc.headcount/required)*100)):(sc.headcount>0?100:0);
+      const gapLabel=gap>0?`+${gap} to hire`:gap<0?`${Math.abs(gap)} surplus`:'✓ Staffed';
+      const gapCls=gap>0?'gap-hire':gap<0?'gap-surplus':'gap-ok';
+      html+=`<div class="sum-sc-row ${SCLS[i]}"><div class="sum-sc-top"><span class="sum-sc-name">${LABELS[i]}</span><span class="sum-sc-gap ${gapCls}">${gapLabel}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${COLORS[i]}"></div></div><div class="sum-stats"><span>Current: <span class="sv">${sc.headcount}</span></span><span>Required: <span class="sv">${required}</span></span><span>Coverage: <span class="sv">${pct}%</span></span><span>Total hrs: <span class="sv">${totalHours.toFixed(0)}</span></span></div></div>`;
+    }
+    html+=`</div>`;
+  });
+  panel.innerHTML=html;
+}
+
+roles.forEach(r=>buildPanel(r.id));
+</script>
+</body>
+</html>
